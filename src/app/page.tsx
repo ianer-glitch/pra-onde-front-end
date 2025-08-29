@@ -10,35 +10,57 @@ export default function Home() {
     roomId:string,
     userId:string
   }
+
+
+  const connection = new signalR.HubConnectionBuilder()
+    .withUrl('http://localhost:8080/hubs/room') // Replace with your SignalR hub URL
+    .withAutomaticReconnect() // Optional: Configure automatic reconnection
+    .configureLogging(signalR.LogLevel.Information)
+    .build();
   
   const createConnection = async () => {
-    const connection = new signalR.HubConnectionBuilder()
-      .withUrl('http://localhost:8080/hubs/room') // Replace with your SignalR hub URL
-      .withAutomaticReconnect() // Optional: Configure automatic reconnection
-      .configureLogging(signalR.LogLevel.Information)
-      .build();
   
       try{
         await connection.start()
-        const invokePayload : JoinRoomUseCaseIn = 
-        {
-          roomId : "8f72c17a-2b77-4b6f-8e28-9c5abf22d9b9",
-          userId : "8f72c17a-2b77-4b6f-8e28-9c5abf22d9b9"
-        }
         
-        await connection.invoke("JoinRoom",invokePayload)
+
+        connection.on("UserJoined",(x)=>
+          console.info(x)
+        )
 
       }catch(error){
         console.log(error)
       }
   
   }
+
+  const invokeUser1 =  async () =>{
+    const invokePayload : JoinRoomUseCaseIn = 
+        {
+          roomId : "f6d42b6e-f3b4-4f65-bcc9-18c7d3fcd62c",
+          userId : "4373b9d8-eed4-4eea-b79a-a591f79319a1"
+        }
+        
+        await connection.invoke("JoinRoom",invokePayload)
+  }
+
+    const invokeUser2 =  async () =>{
+    const invokePayload : JoinRoomUseCaseIn = 
+        {
+          roomId : "f6d42b6e-f3b4-4f65-bcc9-18c7d3fcd62c",
+          userId : "a228f151-a28f-4049-bd5c-867c79287f38"
+        }
+        
+        await connection.invoke("JoinRoom",invokePayload)
+  }
   
   useEffect(()=>{
     createConnection()
   },[])
   return (
-    <div className="bg-amber-700 font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+    <div className=" font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
+      <button className="bg-teal-600 w-10 h-10" onClick={invokeUser1}>user1</button>
+      <button className="bg-amber-500 w-10 h-10" onClick={invokeUser2}>user2</button>
       <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
         <Image
           className="dark:invert"
